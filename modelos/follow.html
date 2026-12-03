@@ -1,0 +1,61 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:AN;src:url(fonts/Anton-Regular.ttf)}
+:root{--blue:#6A8BB6;--blueDeep:#3F5D86;--red:#D0202E;--cream:#F4EFE8;--ink:#262626}
+html,body{margin:0;width:1080px;height:1920px;background:transparent;overflow:hidden}
+#wrap{position:absolute;left:0;top:0;width:1080px;height:800px}
+#btn{position:absolute;left:50%;top:330px;display:inline-flex;align-items:center;gap:14px;height:108px;padding:0 46px 0 38px;border-radius:60px;
+ background:var(--blue);color:#fff;font-family:AN;font-size:56px;letter-spacing:2px;box-shadow:0 12px 28px rgba(30,20,10,.25);overflow:hidden;white-space:nowrap}
+#btn svg{width:50px;height:50px}
+#t2{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:10px;background:var(--cream);color:var(--blueDeep);opacity:0}
+#rip{position:absolute;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.55);left:50%;top:50%;transform:translate(-50%,-50%) scale(0)}
+#icons{position:absolute;left:0;right:0;top:462px;display:flex;justify-content:center;gap:20px}
+
+.ic{width:62px;height:62px;transform-origin:50% 50%}
+.ic svg{width:100%;height:100%;overflow:visible}
+#hand{position:absolute;left:0;top:0;width:84px;height:84px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))}
+</style></head><body>
+<div id="wrap">
+  <div id="btn"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M19 8v6M16 11h6"/></svg>SEGUIR
+    <div id="t2"><svg viewBox="0 0 24 24" fill="none" stroke="#3F5D86" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>SEGUINDO</div>
+    <div id="rip"></div></div>
+  <div id="icons">
+    <div class="ic" id="heart"><svg viewBox="0 0 24 24"><path id="hp" d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2.1 0 3.6 1.1 5.1 3 1.5-1.9 3-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" fill="none" stroke="#262626" stroke-width="1.9" stroke-linejoin="round"/></svg></div>
+    <div class="ic"><svg viewBox="0 0 24 24"><path d="M20.6 16.8A9 9 0 1 0 17 20.3L21.5 21.5z" fill="none" stroke="#262626" stroke-width="1.9" stroke-linejoin="round"/></svg></div>
+    <div class="ic"><svg viewBox="0 0 24 24"><path d="M22 3L9.5 10.3M22 3l-7.2 18-5.3-10.7L2.5 7.6z" fill="none" stroke="#262626" stroke-width="1.9" stroke-linejoin="round"/></svg></div>
+  </div>
+  <svg id="hand" viewBox="0 0 64 64"><path d="M26 6c3 0 5 2 5 5v17l3-1c3-1 5 0 6 2l1-1c3-1 5 1 6 3 3-1 6 1 6 4v11c0 8-6 14-14 14h-5c-5 0-8-2-11-6L12 40c-2-3 0-6 3-6 2 0 3 1 5 3V11c0-3 3-5 6-5z" fill="#fff" stroke="#222" stroke-width="2.5" stroke-linejoin="round"/></svg>
+</div>
+<script>
+const W=document.getElementById('wrap'),B=document.getElementById('btn'),T2=document.getElementById('t2'),R=document.getElementById('rip'),H=document.getElementById('hand');
+const IC=[...document.querySelectorAll('.ic')], HP=document.getElementById('hp');
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),p=(t,a,b)=>cl((t-a)/(b-a)),lerp=(a,b,x)=>a+(b-a)*x;
+const eOutBack=x=>{const c1=1.7,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)},eOutExpo=x=>x>=1?1:1-Math.pow(2,-10*x),eInOut=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+const END=2.45; let PB,PH; // fingertip targets
+const TIP=[0.40*84,0.10*84];
+window.render=function(t){ // 0 = 40.25s
+  W.style.display=(t>=0&&t<END+0.35)?'block':'none';
+  const o=p(t,END,END+0.3);
+  W.style.opacity=1-o; W.style.transform=`translateY(${o*-20}px)`;
+  const a=p(t,0,0.35);
+  B.style.opacity=Math.min(a*3,1);
+  const press=p(t,1.0,1.1)-p(t,1.1,1.28);
+  B.style.transform=`translateX(-50%) translateY(${(1-eOutExpo(a))*30}px) scale(${eOutBack(a)*(1-0.06*press)})`;
+  IC.forEach((ic,i)=>{const b=p(t,0.22+i*0.08,0.5+i*0.08);ic.style.opacity=Math.min(b*3,1);
+    let s=eOutBack(b); if(i===0){const hp=p(t,1.62,1.72)-p(t,1.72,1.95); s*=1-0.12*hp + 0.25*Math.max(0,Math.sin(p(t,1.72,2.05)*Math.PI));}
+    ic.style.transform=`translateY(${(1-eOutExpo(b))*20}px) scale(${s})`;});
+  const r=p(t,1.03,1.48); R.style.transform=`translate(-50%,-50%) scale(${r*14})`; R.style.opacity=r>0?1-r:0;
+  T2.style.opacity=p(t,1.06,1.18);
+  const liked=p(t,1.68,1.78); HP.setAttribute('fill',liked>0?`rgba(237,73,86,${liked})`:'none'); HP.setAttribute('stroke',liked>0.5?'#ED4956':'#262626');
+  // hand path: enter -> button (tap 1.0) -> heart (tap 1.65) -> exit
+  const start=[PB[0]+120,PB[1]+130], exit=[PH[0]+130,PH[1]+120];
+  let x,y; const m1=eInOut(p(t,0.55,1.0)), m2=eInOut(p(t,1.25,1.6)), m3=eInOut(p(t,1.95,2.3));
+  x=lerp(start[0],PB[0],m1); y=lerp(start[1],PB[1],m1);
+  if(t>1.25){x=lerp(PB[0],PH[0],m2); y=lerp(PB[1],PH[1],m2);} if(t>1.95){x=lerp(PH[0],exit[0],m3); y=lerp(PH[1],exit[1],m3);}
+  const tapS=1-0.12*(p(t,0.95,1.05)-p(t,1.05,1.2))-0.12*(p(t,1.6,1.68)-p(t,1.68,1.82));
+  H.style.opacity=Math.min(p(t,0.55,0.7),1)*(1-p(t,2.05,2.3));
+  H.style.transform=`translate(${x-TIP[0]}px,${y-TIP[1]}px) scale(${tapS})`;
+};
+document.fonts.ready.then(()=>{B.style.transform='translateX(-50%)';{const bw=B.getBoundingClientRect().width, iw=IC[0].getBoundingClientRect().width;document.getElementById('icons').style.gap=((bw-3*iw)/2)+'px';}const b=B.getBoundingClientRect(),h=IC[0].getBoundingClientRect();
+ PB=[b.left+b.width*0.62,b.top+b.height*0.55]; PH=[h.left+h.width*0.5,h.top+h.height*0.55]; H.style.transformOrigin=`${TIP[0]}px ${TIP[1]}px`;
+ document.body.dataset.ok=1;render(0)});
+</script></body></html>

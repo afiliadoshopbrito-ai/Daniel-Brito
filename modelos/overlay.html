@@ -1,0 +1,95 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><style>
+@font-face{font-family:AN;src:url(fonts/Anton-Regular.ttf)}
+@font-face{font-family:MD;src:url(fonts/MrDafoe-Regular.ttf)}
+:root{--blue:#6A8BB6;--red:#D0202E;}
+html,body{margin:0;width:1080px;height:1920px;background:transparent;overflow:hidden}
+#intro{position:absolute;left:0;top:0;width:1080px;height:800px}
+#title{position:absolute;left:0;right:0;top:210px;display:flex;justify-content:center;
+  font-family:AN;font-size:200px;line-height:1;color:var(--blue);transform-origin:50% 0}
+.lw{display:inline-block;overflow:hidden;height:240px;margin-right:-6px}
+.l{display:inline-block;transform-origin:50% 100%}
+#hand{position:absolute;left:0;right:0;top:355px;text-align:center;font-family:MD;font-size:180px;line-height:1;
+  color:var(--red);white-space:nowrap;text-shadow:0 6px 18px rgba(40,25,10,.25)}
+#hand span{display:inline-block}
+#flag{position:absolute;left:0;top:0;width:84px;height:56px;transform-origin:0 50%;filter:drop-shadow(0 6px 10px rgba(30,20,10,.3))}
+#flag .sl{position:absolute;top:0;height:56px;overflow:hidden}
+#flag .sl svg{position:absolute;top:0;width:84px;height:56px;display:block}
+#flag .sh{position:absolute;inset:0}
+#pole{position:absolute;left:-5px;top:-6px;width:5px;height:96px;border-radius:3px;background:linear-gradient(90deg,#9a9a9a,#eee,#8a8a8a)}
+#card{position:absolute;left:190px;top:290px;width:700px;transform-origin:50% 60%;
+  filter:drop-shadow(0 24px 40px rgba(20,15,10,.45))}
+#card img{width:100%;display:block}
+#shine{position:absolute;inset:0;border-radius:33px;overflow:hidden;pointer-events:none}
+#shine i{position:absolute;top:-20%;width:180px;height:140%;transform:rotate(18deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.22),transparent)}
+#days{position:absolute;right:20px;top:-95px;font-family:MD;font-size:96px;color:var(--red);transform:rotate(-7deg);text-shadow:0 4px 14px rgba(30,20,10,.25)}
+</style></head><body>
+<div id="intro">
+  <div id="title"></div>
+  <div id="hand"><span>China</span></div>
+  <div id="flag"></div><template id="flagsvg"><svg viewBox="0 0 30 20" xmlns:xlink="http://www.w3.org/1999/xlink"><defs><path id="st" d="M0,-1 0.587785,0.809017 -0.951057,-0.309017H0.951057L-0.587785,0.809017z" fill="#ffde00"/></defs><rect width="30" height="20" fill="#de2910"/><use xlink:href="#st" transform="translate(5,5) scale(3)"/><use xlink:href="#st" transform="translate(10,2) rotate(23.04)"/><use xlink:href="#st" transform="translate(12,4) rotate(45.87)"/><use xlink:href="#st" transform="translate(12,7) rotate(69.95)"/><use xlink:href="#st" transform="translate(10,9) rotate(20.66)"/></svg></template>
+</div>
+<div id="card"><img src="card.png"><div id="shine"><i></i></div><div id="days" style="display:none"></div></div>
+<script>
+const word="UNBOXING";
+const T=document.getElementById('title');
+const L=[...word].map(ch=>{const w=document.createElement('span');w.className='lw';const s=document.createElement('span');s.className='l';s.textContent=ch;w.appendChild(s);T.appendChild(w);return s});
+const flag=document.getElementById('flag');
+const NS=28, FW=84, SL=[];
+for(let i=0;i<NS;i++){const d=document.createElement('div');d.className='sl';d.style.left=(i*FW/NS)+'px';d.style.width=(FW/NS+1.2)+"px";
+ const c=document.getElementById('flagsvg').content.firstElementChild.cloneNode(true);c.style.left=(-i*FW/NS)+'px';d.appendChild(c);
+ const sh=document.createElement('div');sh.className='sh';d.appendChild(sh);flag.appendChild(d);SL.push([d,sh]);}
+const _f=0, FX=745, FY=360;
+const hand=document.getElementById('hand'), intro=document.getElementById('intro');
+const card=document.getElementById('card'), shine=document.querySelector('#shine i'), days=document.getElementById('days');
+let SX=1; document.fonts.ready.then(()=>{T.style.transform='none';SX=660/T.scrollWidth;const w=[...T.children].reduce((a,c)=>a+c.offsetWidth-6,0);SX=660/w;document.body.dataset.ok=1;render(0)});
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const p=(t,a,b)=>cl((t-a)/(b-a));
+const eOutExpo=x=>x>=1?1:1-Math.pow(2,-10*x);
+const eOutBack=x=>{const c1=1.7,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const eInCubic=x=>x*x*x;
+const eInOut=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+// timings (seconds)
+const INTRO_END=4.35, CARD_IN=6.15, CARD_OUT=9.0;
+window.render=function(t){
+  // ---- intro ----
+  intro.style.display = t<INTRO_END+0.05 ? 'block':'none';
+  const drift=1+0.045*eInOut(p(t,0.4,INTRO_END));
+  T.style.transform=`scale(${SX*drift},${SX*1.45*drift})`;
+  L.forEach((s,i)=>{
+    const a=eOutExpo(p(t,0.0+i*0.03,0.38+i*0.03));
+    const o=eInCubic(p(t,3.85+i*0.03,4.2+i*0.03));
+    s.style.transform=`translateY(${(1-a)*110 - o*110}%) rotate(${(1-a)*8}deg)`;
+  });
+  // hand text: wipe reveal
+  const h=p(t,0.3,0.62);
+  hand.style.clipPath=`inset(-40% ${100-h*100}% -40% -5%)`;
+  const ho=1-p(t,3.85,4.15);
+  hand.style.opacity=ho;
+  hand.style.transform=`rotate(-4deg) scale(${drift*(1+0.06*(1-eOutBack(p(t,0.3,0.55))))}) translateY(${(1-ho)*-30}px)`;
+  const f=p(t,0.6,0.85);
+  flag.style.opacity=Math.min(f*2,1)*ho;
+  flag.style.transform=`translate(${FX}px,${FY + (1-ho)*-30}px) rotate(${6-(1-eOutBack(f))*25}deg) scale(${eOutBack(f)*drift})`;
+  SL.forEach(([d,sh],i)=>{const x=i/(NS-1), ph=t*7.5 - x*5.2;
+    const dy=Math.sin(ph)*7*x, k=Math.cos(ph);
+    d.style.transform=`translateY(${dy}px)`;
+    sh.style.background=k>0?`rgba(255,255,255,${0.16*k*x})`:`rgba(0,0,0,${-0.22*k*x})`;});
+  // ---- tracking card ----
+  const vis=t>=CARD_IN-0.01 && t<=CARD_OUT+0.4;
+  card.style.display=vis?'block':'none';
+  if(vis){
+    const ci=p(t,CARD_IN,CARD_IN+0.55), co=p(t,CARD_OUT,CARD_OUT+0.35);
+    const s=0.82+0.18*eOutBack(ci) - 0.12*eInCubic(co);
+    const y=(1-eOutExpo(ci))*-120 + eInCubic(co)*-60 + Math.sin((t-CARD_IN)*2.2)*4;
+    card.style.opacity=Math.min(eOutExpo(ci)*1.2,1)*(1-co);
+    card.style.transform=`translateY(${y}px) scale(${s}) rotate(${(1-eOutExpo(ci))*-3}deg)`;
+    card.style.filter=`drop-shadow(0 24px 40px rgba(20,15,10,.45)) blur(${(1-eOutExpo(ci))*10 + co*6}px)`;
+    shine.style.left=`${-20+120*eInOut(p(t,CARD_IN+0.45,CARD_IN+1.2))}%`;
+    const d=p(t,6.5,6.85); // when he says "32 dias"
+    days.style.opacity=d;
+    days.style.transform=`rotate(-7deg) scale(${0.4+0.6*eOutBack(d)})`;
+  }
+};
+render(0);
+</script></body></html>

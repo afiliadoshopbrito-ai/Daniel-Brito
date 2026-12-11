@@ -1,0 +1,29 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:AN;src:url(fonts/Anton-Regular.ttf)}
+@font-face{font-family:MD;src:url(fonts/MrDafoe-Regular.ttf)}
+:root{--blue:#6A8BB6;--red:#D0202E}
+html,body{margin:0;width:1080px;height:1920px;background:transparent;overflow:hidden}
+.it{position:absolute;display:flex;align-items:center;justify-content:center;transform-origin:50% 60%}
+.it img{max-width:100%;max-height:100%;display:block;filter:drop-shadow(0 10px 14px rgba(20,12,5,.35))}
+#t1{position:absolute;left:0;right:0;top:142px;text-align:center;font-family:MD;font-size:100px;line-height:1;color:var(--red);transform:rotate(-3deg);text-shadow:0 6px 18px rgba(40,25,10,.2)}
+#t2{position:absolute;left:0;right:0;top:263px;text-align:center;font-family:AN;font-size:64px;letter-spacing:1px;line-height:1;color:var(--blue)}
+</style></head><body>
+<div id="t1">Links dos produtos</div><div id="t2">NA PLANILHA DO LINK DA BIO</div>
+<script>
+// order: dark items on top row (always over the wall), light items on the bottom row
+const rows=[[4,8,9,6,2],[1,3,5,7]];
+const BW=184,BH=150,G=8,I=[];
+rows.forEach((r,ri)=>{const n=r.length,x0=(1080-(n*BW+(n-1)*G))/2;
+ r.forEach((id,k)=>{const d=document.createElement('div');d.className='it';d.style.left=(x0+k*(BW+G))+'px';d.style.top=(350+ri*(BH+14))+'px';
+  d.style.width=BW+'px';d.style.height=BH+'px';d.innerHTML=`<img src="cut/p${id}.png">`;document.body.appendChild(d);I.push(d);});});
+const t1=document.getElementById('t1'),t2=document.getElementById('t2');
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),p=(t,a,b)=>cl((t-a)/(b-a));
+const eOutBack=x=>{const c1=1.7,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)}, eOutExpo=x=>x>=1?1:1-Math.pow(2,-10*x);
+window.render=function(t){ // local t: 0 = 74.3s
+  I.forEach((c,i)=>{const a=p(t,i*0.12,0.3+i*0.12);c.style.opacity=Math.min(a*3,1);
+    const fl=Math.sin(t*2.4+i)*3; c.style.transform=`translateY(${(1-eOutExpo(a))*40+fl}px) scale(${eOutBack(a)}) rotate(${(1-eOutBack(a))*-12}deg)`;});
+  const w=p(t,1.5,1.85); t1.style.clipPath=`inset(-40% ${100-w*100}% -40% -5%)`;
+  const s=eOutExpo(p(t,1.7,2.0)); t2.style.opacity=s; t2.style.transform=`translateY(${(1-s)*20}px)`;
+};
+document.fonts.ready.then(()=>Promise.all([...document.images].map(i=>i.decode()))).then(()=>{document.body.dataset.ok=1;render(0)});
+</script></body></html>

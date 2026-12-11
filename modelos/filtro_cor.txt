@@ -1,0 +1,1 @@
+eq=contrast=1.04:saturation=0.97:brightness=0.01,curves=master='0/0.03 0.25/0.24 0.5/0.51 0.75/0.77 1/0.975':b='0/0.02 0.5/0.5 1/0.98',colorbalance=rm=-0.03:gm=0.005:bm=0.015,vignette=angle=PI/12
